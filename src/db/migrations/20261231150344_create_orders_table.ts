@@ -4,7 +4,7 @@ export async function up(knex: Knex): Promise<void> {
     await knex.schema.createTable("orders", (t) => {
         t.increments("id").primary();
         t.integer("user_id")
-            .unsigned()
+            .checkPositive()
             .references("id")
             .inTable("users")
             .onDelete("SET NULL")
@@ -16,7 +16,7 @@ export async function up(knex: Knex): Promise<void> {
             "arrived",
             "cancelled",
         ]).notNullable();
-        t.integer("total_amount").unsigned().notNullable();
+        t.integer("total_amount").checkPositive().notNullable();
         t.timestamps(true, true);
     });
 }

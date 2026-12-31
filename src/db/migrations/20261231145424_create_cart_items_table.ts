@@ -4,20 +4,20 @@ export async function up(knex: Knex): Promise<void> {
     await knex.schema.createTable("cart_items", (t) => {
         t.increments("id").primary();
         t.integer("user_id")
-            .unsigned()
+            .checkPositive()
             .notNullable()
             .references("id")
             .inTable("users")
             .onDelete("CASCADE")
             .onUpdate("CASCADE");
         t.integer("product_id")
-            .unsigned()
+            .checkPositive()
             .notNullable()
             .references("id")
             .inTable("products")
             .onDelete("CASCADE")
             .onUpdate("CASCADE");
-        t.integer("quantity").unsigned().notNullable().defaultTo(1);
+        t.integer("quantity").checkPositive().notNullable().defaultTo(1);
         t.timestamps(true, true);
 
         // clicking "add to cart" for a product should not add it again.
@@ -25,7 +25,7 @@ export async function up(knex: Knex): Promise<void> {
         t.unique(["user_id", "product_id"]);
 
         // quantity must be >=1
-        t.check("?? >= ??", ["quantity", 1], "chk_carts_quantity_min_1");
+        t.check("?? >= 1", ["quantity"], "cart_items_quantity_min_1");
     });
 }
 
