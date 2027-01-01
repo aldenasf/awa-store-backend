@@ -23,9 +23,6 @@ export async function up(knex: Knex): Promise<void> {
         // clicking "add to cart" for a product should not add it again.
         // it should simply increment the quantity of the existing row
         t.unique(["user_id", "product_id"]);
-
-        // quantity must be >=1
-        t.check("?? >= 1", ["quantity"], "cart_items_quantity_min_1");
     });
 }
 
