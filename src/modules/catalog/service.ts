@@ -28,6 +28,10 @@ export async function updateCategory(
     if (name !== undefined) updates.name = name;
     if (description !== undefined) updates.description = description;
 
+    if (Object.keys(updates).length === 0) {
+        return db("products").where({ id }).first();
+    }
+
     const [category] = await db("categories")
         .where({ id })
         .update(updates)
@@ -109,6 +113,10 @@ export async function updateProduct(
     if (stock !== undefined) updates.stock = stock;
     if (price !== undefined) updates.price = price;
     if (listed !== undefined) updates.listed = listed;
+
+    if (Object.keys(updates).length === 0) {
+        return db("products").where({ id }).first();
+    }
 
     const [product] = await db("products")
         .where({ id })
