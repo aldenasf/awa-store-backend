@@ -1,4 +1,5 @@
 import Elysia, { t } from "elysia";
+import { guardPlugin } from "../auth/plugin";
 import {
     createCategory,
     deleteCategory,
@@ -8,6 +9,7 @@ import {
 } from "./service";
 
 export const catalogRoutes = new Elysia({ prefix: "catalog" })
+    .use(guardPlugin)
     .get("/categories", ({ query }) => listCategories(query.limit), {
         query: t.Object({
             limit: t.Numeric({ default: 100 }),
@@ -22,6 +24,7 @@ export const catalogRoutes = new Elysia({ prefix: "catalog" })
         "/categories",
         ({ body }) => createCategory(body.name, body.description),
         {
+            requireAdmin: true,
             body: t.Object({
                 name: t.String(),
                 description: t.Nullable(t.String()),
@@ -33,6 +36,8 @@ export const catalogRoutes = new Elysia({ prefix: "catalog" })
         ({ params, body }) =>
             updateCategory(params.id, body.name, body.description),
         {
+            requireAdmin: true,
+
             params: t.Object({
                 id: t.Numeric(),
             }),
@@ -44,6 +49,8 @@ export const catalogRoutes = new Elysia({ prefix: "catalog" })
         },
     )
     .delete("/categories/:id", ({ params }) => deleteCategory(params.id), {
+        requireAdmin: true,
+
         params: t.Object({
             id: t.Numeric(),
         }),
