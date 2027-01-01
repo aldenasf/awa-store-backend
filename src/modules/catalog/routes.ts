@@ -27,7 +27,7 @@ export const catalogRoutes = new Elysia({ prefix: "catalog" })
             requireAdmin: true,
             body: t.Object({
                 name: t.String(),
-                description: t.Nullable(t.String()),
+                description: t.Optional(t.Nullable(t.String())),
             }),
         },
     )
@@ -43,8 +43,8 @@ export const catalogRoutes = new Elysia({ prefix: "catalog" })
             }),
 
             body: t.Object({
-                name: t.String(),
-                description: t.Nullable(t.String()),
+                name: t.Optional(t.Nullable(t.String())),
+                description: t.Optional(t.Nullable(t.String())),
             }),
         },
     )

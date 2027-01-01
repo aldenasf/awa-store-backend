@@ -8,7 +8,10 @@ export async function getCategory(id: number) {
     return await db("categories").where({ id }).first();
 }
 
-export async function createCategory(name: string, description: string | null) {
+export async function createCategory(
+    name: string,
+    description: string | null | undefined,
+) {
     const [category] = await db("categories")
         .insert({ name, description })
         .returning("*");
@@ -18,15 +21,16 @@ export async function createCategory(name: string, description: string | null) {
 
 export async function updateCategory(
     id: number,
-    name: string,
-    description: string | null,
+    name?: string | null | undefined,
+    description?: string | null | undefined,
 ) {
+    const updates: Record<string, unknown> = {};
+    if (name !== undefined) updates.name = name;
+    if (description !== undefined) updates.description = description;
+
     const [category] = await db("categories")
         .where({ id })
-        .update({
-            name,
-            description,
-        })
+        .update(updates)
         .returning("*");
 
     return category;
