@@ -2,12 +2,14 @@ import { Elysia } from "elysia";
 import { db } from "./db/knex";
 import { authPlugin } from "./modules/auth/plugin";
 import { authRoutes } from "./modules/auth/routes";
+import { cartRoutes } from "./modules/cart/routes";
 import { catalogRoutes } from "./modules/catalog/routes";
 
 const app = new Elysia()
     .use(authPlugin)
     .use(authRoutes)
     .use(catalogRoutes)
+    .use(cartRoutes)
     .get("/", () => "Hello Elysia")
     .listen(Number(process.env.PORT));
 

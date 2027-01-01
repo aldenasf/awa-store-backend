@@ -1,4 +1,5 @@
 import { db } from "../../db/knex";
+import { ProductsRow } from "../../db/knex-tables";
 
 export async function listCategories(limit: number = 100) {
     return await db("categories").select().limit(limit);
@@ -85,6 +86,21 @@ export async function getProduct(id: number, showUnlisted: boolean = false) {
             if (!showUnlisted) qb.where({ listed: true });
         })
         .first();
+}
+
+export async function getProductsById(
+    productIds: number[],
+    showUnlisted: boolean = false,
+): Promise<ProductsRow[]> {
+    const ids = [...new Set(productIds)];
+    if (ids.length === 0) return [];
+
+    return await db("products")
+        .select(BASE_PRODUCT_COLUMNS)
+        .whereIn("id", ids)
+        .modify((qb) => {
+            if (!showUnlisted) qb.where({ listed: true });
+        });
 }
 
 export async function createProduct(
