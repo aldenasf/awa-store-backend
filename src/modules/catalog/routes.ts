@@ -12,29 +12,83 @@ export const catalogRoutes = new Elysia({ prefix: "catalog" })
     .use(guardPlugin)
     .get("/categories", ({ query }) => listCategories(query.limit), {
         query: t.Object({
-            limit: t.Numeric({ default: 100 }),
+            limit: t.Numeric({ default: 100, minimum: 1, maximum: 500 }),
         }),
     })
-    .get("/categories/:id", ({ params }) => getCategory(params.id), {
-        params: t.Object({
-            id: t.Numeric(),
-        }),
-    })
+    .get(
+        "/categories/:id",
+        async ({ params, status }) => {
+            const category = await getCategory(params.id);
+
+            if (!category)
+                return status("Not Found", "Category does not exist");
+
+            return category;
+        },
+        {
+            params: t.Object({
+                id: t.Numeric(),
+            }),
+        },
+    )
     .post(
         "/categories",
-        ({ body }) => createCategory(body.name, body.description),
+        async ({ body, status }) => {
+            try {
+                const category = await createCategory(
+                    body.name,
+                    body.description,
+                );
+
+                return status("Created", category);
+            } catch (err: any) {
+                const pgCode = err?.code ?? err?.cause?.code;
+                if (pgCode === "23505")
+                    return status(
+                        "Conflict",
+                        "Category with that name already exist",
+                    );
+                throw err;
+            }
+        },
         {
             requireAdmin: true,
             body: t.Object({
-                name: t.String(),
+                name: t.String({ minLength: 1 }),
                 description: t.Optional(t.Nullable(t.String())),
             }),
         },
     )
     .patch(
         "/categories/:id",
-        ({ params, body }) =>
-            updateCategory(params.id, body.name, body.description),
+        async ({ params, body, status }) => {
+            if (body.name === undefined && body.description === undefined)
+                return status(
+                    "Bad Request",
+                    "At least one field must be provided",
+                );
+
+            try {
+                const updated = await updateCategory(
+                    params.id,
+                    body.name,
+                    body.description,
+                );
+
+                if (!updated)
+                    return status("Not Found", "Category does not exist");
+
+                return updated;
+            } catch (err: any) {
+                const pgCode = err?.code ?? err?.cause?.code;
+                if (pgCode === "23505")
+                    return status(
+                        "Conflict",
+                        "Category with that name already exist",
+                    );
+                throw err;
+            }
+        },
         {
             requireAdmin: true,
 
@@ -43,15 +97,32 @@ export const catalogRoutes = new Elysia({ prefix: "catalog" })
             }),
 
             body: t.Object({
-                name: t.Optional(t.Nullable(t.String())),
+                name: t.Optional(t.String({ minLength: 1 })),
                 description: t.Optional(t.Nullable(t.String())),
             }),
         },
     )
-    .delete("/categories/:id", ({ params }) => deleteCategory(params.id), {
-        requireAdmin: true,
+    .delete(
+        "/categories/:id",
+        async ({ params, status }) => {
+            try {
+                const deleted = await deleteCategory(params.id);
+                if (!deleted)
+                    return status("Not Found", "Category does not exist");
 
-        params: t.Object({
-            id: t.Numeric(),
-        }),
-    });
+                return deleted;
+            } catch (err: any) {
+                const pgCode = err?.code ?? err?.cause?.code;
+                if (pgCode === "23503" || pgCode === "23001")
+                    return status("Conflict", "Category still has products");
+                throw err;
+            }
+        },
+        {
+            requireAdmin: true,
+
+            params: t.Object({
+                id: t.Numeric(),
+            }),
+        },
+    );

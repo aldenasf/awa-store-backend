@@ -21,7 +21,7 @@ export async function createCategory(
 
 export async function updateCategory(
     id: number,
-    name?: string | null | undefined,
+    name?: string | undefined,
     description?: string | null | undefined,
 ) {
     const updates: Record<string, unknown> = {};
