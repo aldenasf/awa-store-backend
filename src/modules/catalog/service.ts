@@ -48,36 +48,42 @@ export async function deleteCategory(id: number) {
     return category;
 }
 
-export async function listProducts(limit: number = 100) {
-    return await db("products")
-        .select(
-            "id",
-            "name",
-            "category_id",
-            "description",
-            "price",
-            "stock",
-            "updated_at",
-            "created_at",
-        )
-        .where({ listed: true })
-        .limit(limit);
+const BASE_PRODUCT_COLUMNS = [
+    "id",
+    "name",
+    "category_id",
+    "description",
+    "price",
+    "stock",
+    "updated_at",
+    "created_at",
+] as const;
+
+function productColumns(includeListed: boolean) {
+    return includeListed
+        ? ([...BASE_PRODUCT_COLUMNS, "listed"] as const)
+        : BASE_PRODUCT_COLUMNS;
 }
 
-export async function getProduct(id: number) {
+export async function listProducts(
+    limit: number = 100,
+    showUnlisted: boolean = false,
+) {
     return await db("products")
-        .select(
-            "id",
-            "name",
-            "category_id",
-            "description",
-            "price",
-            "stock",
-            "updated_at",
-            "created_at",
-        )
+        .select(...productColumns(showUnlisted))
+        .limit(limit)
+        .modify((qb) => {
+            if (!showUnlisted) qb.where({ listed: true });
+        });
+}
+
+export async function getProduct(id: number, showUnlisted: boolean = false) {
+    return await db("products")
+        .select(...productColumns(showUnlisted))
         .where({ id })
-        .andWhere({ listed: true })
+        .modify((qb) => {
+            if (!showUnlisted) qb.where({ listed: true });
+        })
         .first();
 }
 

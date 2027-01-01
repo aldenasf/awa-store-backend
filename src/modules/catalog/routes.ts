@@ -1,5 +1,5 @@
 import Elysia, { t } from "elysia";
-import { guardPlugin } from "../auth/plugin";
+import { authPlugin, guardPlugin } from "../auth/plugin";
 import {
     createCategory,
     createProduct,
@@ -14,6 +14,7 @@ import {
 } from "./service";
 
 export const catalogRoutes = new Elysia({ prefix: "catalog" })
+    .use(authPlugin)
     .use(guardPlugin)
     .get("/categories", ({ query }) => listCategories(query.limit), {
         query: t.Object({
@@ -131,15 +132,19 @@ export const catalogRoutes = new Elysia({ prefix: "catalog" })
             }),
         },
     )
-    .get("/products", ({ query }) => listProducts(query.limit), {
-        query: t.Object({
-            limit: t.Numeric({ default: 100, minimum: 1, maximum: 500 }),
-        }),
-    })
+    .get(
+        "/products",
+        ({ user, query }) => listProducts(query.limit, user?.role === "admin"),
+        {
+            query: t.Object({
+                limit: t.Numeric({ default: 100, minimum: 1, maximum: 500 }),
+            }),
+        },
+    )
     .get(
         "/products/:id",
-        async ({ params, status }) => {
-            const product = await getProduct(params.id);
+        async ({ user, params, status }) => {
+            const product = await getProduct(params.id, user?.role === "admin");
 
             if (!product) return status("Not Found", "Product does not exist");
 
