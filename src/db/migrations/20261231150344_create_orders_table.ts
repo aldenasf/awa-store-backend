@@ -15,7 +15,9 @@ export async function up(knex: Knex): Promise<void> {
             "delivering",
             "arrived",
             "cancelled",
-        ]).notNullable();
+        ])
+            .notNullable()
+            .defaultTo("unconfirmed");
         t.integer("total_amount").checkPositive().notNullable();
         t.timestamps(true, true);
     });
