@@ -67,6 +67,13 @@ export interface OrderItemsRow {
     created_at: Date;
 }
 
+export interface SessionsRow {
+    id: string;
+    user_id: number;
+    expires_at: Date;
+    created_at: Date;
+}
+
 declare module "knex/types/tables" {
     interface Tables {
         users: UserRow;
@@ -75,5 +82,6 @@ declare module "knex/types/tables" {
         cart_items: CartItemsRow;
         orders: OrdersRow;
         order_items: OrderItemsRow;
+        sessions: SessionsRow;
     }
 }
