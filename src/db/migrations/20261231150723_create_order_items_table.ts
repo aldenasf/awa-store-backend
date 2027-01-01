@@ -9,7 +9,7 @@ export async function up(knex: Knex): Promise<void> {
             .references("id")
             .inTable("orders")
             .onDelete("RESTRICT")
-            .onUpdate("RESTRICT");
+            .onUpdate("CASCADE");
         t.integer("product_id")
             .checkPositive()
             .references("id")
