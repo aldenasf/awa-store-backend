@@ -33,5 +33,9 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(id: number) {
-    return await db("categories").where({ id }).delete().returning("*");
+    const [category] = await db("categories")
+        .where({ id })
+        .delete()
+        .returning("*");
+    return category;
 }
